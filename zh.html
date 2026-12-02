@@ -2234,13 +2234,13 @@ footer{
       btn.dataset.busy='1';
       var old=btn.innerHTML, d=new FormData(form), p={};
       d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
-      p['_subject']='HEXA 官网 - 新询盘 (hexa-systems.com)';
-      p['_template']='table';
-      p['_captcha']='false';
+      p['subject']='HEXA 官网 - 新询盘 (hexa-systems.com)';
+      p['access_key']='cfc9c2a8-362e-419d-9383-de478e0fc62a';
+      p['from_name']='HEXA Website';
       p['Page']=location.href;
       btn.innerHTML='发送中…';
       btn.disabled=true;
-      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+      fetch('https://api.web3forms.com/submit',{
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(p)
@@ -2366,15 +2366,15 @@ footer{
       if(lerr) lerr.style.display='none';
       var d=new FormData(form), p={};
       d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
-      p['_subject']='HEXA website - document request (hexa-systems.com)';
-      p['_template']='table';
-      p['_captcha']='false';
+      p['subject']='HEXA website - Document request (hexa-systems.com)';
+      p['access_key']='cfc9c2a8-362e-419d-9383-de478e0fc62a';
+      p['from_name']='HEXA Website';
       p['Document']=title.textContent;
       p['Page']=location.href;
       btn.innerHTML='Sending...';
       btn.disabled=true;
       function reset(){ btn.innerHTML=old; btn.disabled=false; delete form.dataset.busy; }
-      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+      fetch('https://api.web3forms.com/submit',{
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(p)
