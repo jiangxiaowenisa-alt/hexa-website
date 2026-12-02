@@ -1732,14 +1732,15 @@ footer{
     <h3 id="lmTitle">Product Datasheet</h3>
     <p class="sub">Leave a work email. We will send the PDF and the junction notes for your project within one business day.</p>
     <form class="lform" id="lform" onsubmit="return false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <div class="frow">
-        <div class="field"><label>Name</label><input type="text" placeholder="Your name"></div>
-        <div class="field"><label>Company</label><input type="text" placeholder="Company name"></div>
+        <div class="field"><label>Name</label><input type="text" placeholder="Your name" name="d-name"></div>
+        <div class="field"><label>Company</label><input type="text" placeholder="Company name" name="d-company"></div>
       </div>
-      <div class="field"><label>Work email</label><input type="email" placeholder="name@company.com"></div>
+      <div class="field"><label>Work email</label><input type="email" placeholder="name@company.com" name="d-email"></div>
       <div class="field">
         <label>Country of project</label>
-        <select>
+        <select name="d-country">
           <option>Saudi Arabia</option>
           <option>United Arab Emirates</option>
           <option>Nigeria</option>
@@ -1754,6 +1755,7 @@ footer{
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
       </button>
       <div class="ok"><b>Received.</b> The file will be sent to your email.<br>Need it sooner? Message our engineers on WhatsApp.</div>
+      <div data-lerr style="display:none;color:#B4232A;font-size:12px;text-align:center;padding-top:6px">Network error - please retry, or WhatsApp us: +86 138 1869 5132</div>
     </form>
   </div>
 </div>
@@ -1919,18 +1921,19 @@ footer{
     </div>
 
     <form id="form" data-rev data-d="1" onsubmit="return false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <div class="form-h">Request a Proposal</div>
       <div class="field">
         <label>Name</label>
-        <input type="text" placeholder="Your name">
+        <input type="text" placeholder="Your name" name="c-name">
       </div>
       <div class="field">
         <label>Email or WhatsApp</label>
-        <input type="text" placeholder="name@company.com / +966 ...">
+        <input type="text" placeholder="name@company.com / +966 ..." name="c-contact">
       </div>
       <div class="field">
         <label>Sector</label>
-        <select>
+        <select name="c-sector">
           <option>Hotel / hospitality</option>
           <option>Healthcare</option>
           <option>Education / office</option>
@@ -1940,7 +1943,7 @@ footer{
       </div>
       <div class="field">
         <label>Brief</label>
-        <textarea placeholder="Area, location, target programme"></textarea>
+        <textarea placeholder="Area, location, target programme" name="c-brief"></textarea>
       </div>
       <button class="btn-sub" type="submit" id="submitBtn">
         Send enquiry
@@ -2248,13 +2251,33 @@ footer{
 
   
 
-  var form=document.getElementById('form'),btn=document.getElementById('submitBtn');
+    var form=document.getElementById('form'),btn=document.getElementById('submitBtn');
   if(form){
-    form.addEventListener('submit',function(){
-      var old=btn.innerHTML;
-      btn.innerHTML='Received — an engineer will reply shortly';
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(btn.dataset.busy) return;
+      btn.dataset.busy='1';
+      var old=btn.innerHTML, d=new FormData(form), p={};
+      d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
+      p['_subject']='HEXA website - new enquiry (hexa-systems.com)';
+      p['_template']='table';
+      p['_captcha']='false';
+      p['Page']=location.href;
+      btn.innerHTML='Sending...';
       btn.disabled=true;
-      setTimeout(function(){btn.innerHTML=old;btn.disabled=false;},3600);
+      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(p)
+      }).then(function(r){return r.json();}).then(function(j){
+        if(j&&(j.success===true||j.success==='true')){
+          btn.innerHTML='Received - an engineer will reply within 48h';
+          setTimeout(function(){btn.innerHTML=old;btn.disabled=false;delete btn.dataset.busy;},4200);
+        } else { throw new Error('rejected'); }
+      }).catch(function(){
+        btn.innerHTML='Send failed - WhatsApp +86 138 1869 5132';
+        setTimeout(function(){btn.innerHTML=old;btn.disabled=false;delete btn.dataset.busy;},5200);
+      });
     });
   }
 })();
@@ -2359,10 +2382,34 @@ footer{
     });
     modal.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close')) close(); });
     document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&modal.classList.contains('on')) close(); });
-    form.addEventListener('submit', function(e){
+        form.addEventListener('submit', function(e){
       e.preventDefault();
-      // TODO: 接入后端 / CRM；当前为前端演示
-      form.classList.add('done');
+      if(form.dataset.busy) return;
+      form.dataset.busy='1';
+      var btn=form.querySelector('.btn-sub'), old=btn.innerHTML,
+          lerr=form.querySelector('[data-lerr]');
+      if(lerr) lerr.style.display='none';
+      var d=new FormData(form), p={};
+      d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
+      p['_subject']='HEXA website - document request (hexa-systems.com)';
+      p['_template']='table';
+      p['_captcha']='false';
+      p['Document']=title.textContent;
+      p['Page']=location.href;
+      btn.innerHTML='Sending...';
+      btn.disabled=true;
+      function reset(){ btn.innerHTML=old; btn.disabled=false; delete form.dataset.busy; }
+      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(p)
+      }).then(function(r){return r.json();}).then(function(j){
+        if(j&&(j.success===true||j.success==='true')){ form.classList.add('done'); reset(); }
+        else { throw new Error('rejected'); }
+      }).catch(function(){
+        if(lerr) lerr.style.display='block';
+        reset();
+      });
     });
   })();
 /* ================= V3 · FORGE 技术层 ================= */

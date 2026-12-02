@@ -1701,14 +1701,15 @@ footer{
     <h3 id="lmTitle">产品技术手册</h3>
     <p class="sub">留一个工作邮箱，我们会在 1 个工作日内发送 PDF 与对应项目的节点说明。</p>
     <form class="lform" id="lform" onsubmit="return false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <div class="frow">
-        <div class="field"><label>Name / 称呼</label><input type="text" placeholder="怎么称呼您"></div>
-        <div class="field"><label>Company / 公司</label><input type="text" placeholder="公司名称"></div>
+        <div class="field"><label>Name / 称呼</label><input type="text" placeholder="怎么称呼您" name="d-name"></div>
+        <div class="field"><label>Company / 公司</label><input type="text" placeholder="公司名称" name="d-company"></div>
       </div>
-      <div class="field"><label>Email / 工作邮箱</label><input type="email" placeholder="name@company.com"></div>
+      <div class="field"><label>Email / 工作邮箱</label><input type="email" placeholder="name@company.com" name="d-email"></div>
       <div class="field">
         <label>Country / 项目所在地</label>
-        <select>
+        <select name="d-country">
           <option>Saudi Arabia 沙特</option>
           <option>UAE 阿联酋</option>
           <option>Nigeria 尼日利亚</option>
@@ -1722,6 +1723,7 @@ footer{
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
       </button>
       <div class="ok"><b>已收到。</b>资料将发送至您填写的邮箱。<br>急件可直接 WhatsApp 找工程同事。</div>
+      <div data-lerr style="display:none;color:#B4232A;font-size:12px;text-align:center;padding-top:6px">发送失败，请重试，或直接 WhatsApp 联系：+86 138 1869 5132</div>
     </form>
   </div>
 </div>
@@ -1887,18 +1889,19 @@ footer{
     </div>
 
     <form id="form" data-rev data-d="1" onsubmit="return false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <div class="form-h">Request a Proposal</div>
       <div class="field">
         <label>Name / 称呼</label>
-        <input type="text" placeholder="怎么称呼您">
+        <input type="text" placeholder="怎么称呼您" name="c-name">
       </div>
       <div class="field">
         <label>Contact / 联系方式</label>
-        <input type="text" placeholder="手机或微信">
+        <input type="text" placeholder="手机或微信" name="c-contact">
       </div>
       <div class="field">
         <label>Sector / 项目类型</label>
-        <select>
+        <select name="c-sector">
           <option>酒店 / 民宿</option>
           <option>医疗 / 康养</option>
           <option>教育 / 办公</option>
@@ -1908,7 +1911,7 @@ footer{
       </div>
       <div class="field">
         <label>Brief / 需求简述</label>
-        <textarea placeholder="面积、位置、期望工期"></textarea>
+        <textarea placeholder="面积、位置、期望工期" name="c-brief"></textarea>
       </div>
       <button class="btn-sub" type="submit" id="submitBtn">
         提交需求
@@ -2216,13 +2219,33 @@ footer{
 
   
 
-  var form=document.getElementById('form'),btn=document.getElementById('submitBtn');
+    var form=document.getElementById('form'),btn=document.getElementById('submitBtn');
   if(form){
-    form.addEventListener('submit',function(){
-      var old=btn.innerHTML;
-      btn.innerHTML='已收到，工程师会尽快联系您';
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(btn.dataset.busy) return;
+      btn.dataset.busy='1';
+      var old=btn.innerHTML, d=new FormData(form), p={};
+      d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
+      p['_subject']='HEXA 官网 - 新询盘 (hexa-systems.com)';
+      p['_template']='table';
+      p['_captcha']='false';
+      p['Page']=location.href;
+      btn.innerHTML='发送中…';
       btn.disabled=true;
-      setTimeout(function(){btn.innerHTML=old;btn.disabled=false;},3600);
+      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(p)
+      }).then(function(r){return r.json();}).then(function(j){
+        if(j&&(j.success===true||j.success==='true')){
+          btn.innerHTML='已收到，工程师会在 48 小时内回复';
+          setTimeout(function(){btn.innerHTML=old;btn.disabled=false;delete btn.dataset.busy;},4200);
+        } else { throw new Error('rejected'); }
+      }).catch(function(){
+        btn.innerHTML='发送失败 - 请 WhatsApp 联系 +86 138 1869 5132';
+        setTimeout(function(){btn.innerHTML=old;btn.disabled=false;delete btn.dataset.busy;},5200);
+      });
     });
   }
 })();
@@ -2327,10 +2350,34 @@ footer{
     });
     modal.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close')) close(); });
     document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&modal.classList.contains('on')) close(); });
-    form.addEventListener('submit', function(e){
+        form.addEventListener('submit', function(e){
       e.preventDefault();
-      // TODO: 接入后端 / CRM；当前为前端演示
-      form.classList.add('done');
+      if(form.dataset.busy) return;
+      form.dataset.busy='1';
+      var btn=form.querySelector('.btn-sub'), old=btn.innerHTML,
+          lerr=form.querySelector('[data-lerr]');
+      if(lerr) lerr.style.display='none';
+      var d=new FormData(form), p={};
+      d.forEach(function(v,k){ if(k!=='_honey'&&v) p[k]=String(v); });
+      p['_subject']='HEXA website - document request (hexa-systems.com)';
+      p['_template']='table';
+      p['_captcha']='false';
+      p['Document']=title.textContent;
+      p['Page']=location.href;
+      btn.innerHTML='Sending...';
+      btn.disabled=true;
+      function reset(){ btn.innerHTML=old; btn.disabled=false; delete form.dataset.busy; }
+      fetch('https://formsubmit.co/ajax/jiang.xiaowen.isa@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(p)
+      }).then(function(r){return r.json();}).then(function(j){
+        if(j&&(j.success===true||j.success==='true')){ form.classList.add('done'); reset(); }
+        else { throw new Error('rejected'); }
+      }).catch(function(){
+        if(lerr) lerr.style.display='block';
+        reset();
+      });
     });
   })();
 
